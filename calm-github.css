@@ -1,12 +1,272 @@
 /* calm-github — GitHub in ink and paper.
-   Build step one (spec 001, open question): does embedded Yrsa get past GitHub's font-src?
-   For now this only sets Markdown headings in Yrsa. If they show in Yrsa, R5a holds.
-   Yrsa below is copied from calm's calm-fonts.css; don't hand-edit it. */
+   One stylesheet, no script (spec 001). Recolours github.com by remapping Primer's CSS variables to
+   calm's tokens, with a few selector patches where a variable doesn't reach. Follows the OS into light
+   or dark, whatever GitHub's own appearance setting says. Every declaration is !important, because a
+   user sheet otherwise loses to GitHub's own CSS.
+   Scoped exceptions (CLAUDE.md): clay on links in Markdown; pastel state marks; no hand.
+   Code and diffs use calm's terminal pastels (identity §1).
+   Variable names checked against github.com on 2026-11-30; a stale one fails safe.
+   Yrsa at the end is copied from calm's calm-fonts.css; don't hand-edit it. */
 
 @-moz-document domain("github.com") {
+
+  /* calm's tokens (tokens.css), plus the terminal pastels from calm-paper / calm-ink */
+  :root {
+    color-scheme: light dark !important;
+    --calm-bg: #F7F4EC !important;
+    --calm-fg: #26231E !important;
+    --calm-dim: #6B6456 !important;
+    --calm-line: #E4DCCB !important;
+    --calm-card: #FCFAF4 !important;
+    --calm-sel: #E7E1D2 !important;
+    --calm-accent: #B5612F !important;
+    --calm-red: #BB472E !important;
+    --calm-green: #5C772D !important;
+    --calm-yellow: #946611 !important;
+    --calm-blue: #2F5E94 !important;
+    --calm-magenta: #944C86 !important;
+    --calm-cyan: #2B7B6F !important;
+    --calm-font-body: 'Atkinson Hyperlegible', system-ui, sans-serif !important;
+    --calm-font-serif: 'Yrsa', Georgia, serif !important;
+    --calm-font-mono: 'IBM Plex Mono', ui-monospace, monospace !important;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --calm-bg: #1B1814 !important;
+      --calm-fg: #ECE6D8 !important;
+      --calm-dim: #9A9080 !important;
+      --calm-line: #2C2820 !important;
+      --calm-card: #221E19 !important;
+      --calm-sel: #2E2A23 !important;
+      --calm-accent: #EDB489 !important;
+      --calm-red: #F09B82 !important;
+      --calm-green: #BBD68A !important;
+      --calm-yellow: #F1D178 !important;
+      --calm-blue: #A9C8EC !important;
+      --calm-magenta: #DDB4DC !important;
+      --calm-cyan: #A0DACB !important;
+    }
+  }
+
+  /* Primer's variables, remapped. Set on every [data-color-mode] too, because GitHub re-declares its
+     theme on inner elements and those would otherwise win. */
+  :root, [data-color-mode] {
+    --calm-muted: color-mix(in srgb, var(--calm-fg) 4%, var(--calm-bg)) !important;
+    --calm-neutral: color-mix(in srgb, var(--calm-fg) 9%, transparent) !important;
+
+    /* fonts */
+    --fontStack-system: var(--calm-font-body) !important;
+    --fontStack-sansSerif: var(--calm-font-body) !important;
+    --fontStack-sansSerifDisplay: var(--calm-font-body) !important;
+    --fontStack-monospace: var(--calm-font-mono) !important;
+
+    /* paper */
+    --bgColor-default: var(--calm-bg) !important;
+    --bgColor-muted: var(--calm-muted) !important;
+    --bgColor-inset: var(--calm-muted) !important;
+    --bgColor-disabled: var(--calm-muted) !important;
+    --bgColor-emphasis: var(--calm-fg) !important;
+    --bgColor-inverse: var(--calm-fg) !important;
+    --bgColor-neutral-muted: var(--calm-neutral) !important;
+    --bgColor-neutral-emphasis: var(--calm-dim) !important;
+    --bgColor-accent-muted: var(--calm-sel) !important;
+    --bgColor-accent-emphasis: var(--calm-fg) !important;
+    --overlay-bgColor: var(--calm-card) !important;
+    --selection-bgColor: var(--calm-sel) !important;
+
+    /* ink */
+    --fgColor-default: var(--calm-fg) !important;
+    --fgColor-muted: var(--calm-dim) !important;
+    --fgColor-neutral: var(--calm-dim) !important;
+    --fgColor-disabled: color-mix(in srgb, var(--calm-dim) 65%, var(--calm-bg)) !important;
+    --fgColor-onEmphasis: var(--calm-bg) !important;
+    --fgColor-onInverse: var(--calm-bg) !important;
+    --fgColor-accent: var(--calm-fg) !important;
+    --fgColor-link: var(--calm-fg) !important;
+
+    /* lines */
+    --borderColor-default: var(--calm-line) !important;
+    --borderColor-muted: var(--calm-line) !important;
+    --borderColor-translucent: var(--calm-line) !important;
+    --borderColor-disabled: var(--calm-line) !important;
+    --borderColor-emphasis: var(--calm-dim) !important;
+    --borderColor-neutral-muted: var(--calm-line) !important;
+    --borderColor-neutral-emphasis: var(--calm-dim) !important;
+    --borderColor-accent-muted: var(--calm-line) !important;
+    --borderColor-accent-emphasis: var(--calm-fg) !important;
+    --focus-outline-color: var(--calm-fg) !important;
+
+    /* header, tabs, controls: ink on paper, no blue, no orange */
+    --header-bgColor: var(--calm-card) !important;
+    --header-fgColor-default: var(--calm-fg) !important;
+    --header-fgColor-logo: var(--calm-fg) !important;
+    --header-borderColor-divider: var(--calm-line) !important;
+    --headerSearch-bgColor: var(--calm-bg) !important;
+    --headerSearch-borderColor: var(--calm-line) !important;
+    --underlineNav-borderColor-active: var(--calm-fg) !important;
+    --control-bgColor-rest: var(--calm-card) !important;
+    --control-bgColor-hover: var(--calm-muted) !important;
+    --button-primary-bgColor-rest: var(--calm-fg) !important;
+    --button-primary-bgColor-hover: color-mix(in srgb, var(--calm-fg) 88%, var(--calm-bg)) !important;
+    --button-primary-bgColor-active: color-mix(in srgb, var(--calm-fg) 80%, var(--calm-bg)) !important;
+    --button-primary-bgColor-disabled: color-mix(in srgb, var(--calm-fg) 40%, var(--calm-bg)) !important;
+    --button-primary-fgColor-rest: var(--calm-bg) !important;
+    --button-primary-borderColor-rest: transparent !important;
+
+    /* contributions: ink, not green */
+    --contribution-default-bgColor-0: var(--calm-muted) !important;
+    --contribution-default-bgColor-1: color-mix(in srgb, var(--calm-fg) 18%, var(--calm-bg)) !important;
+    --contribution-default-bgColor-2: color-mix(in srgb, var(--calm-fg) 38%, var(--calm-bg)) !important;
+    --contribution-default-bgColor-3: color-mix(in srgb, var(--calm-fg) 60%, var(--calm-bg)) !important;
+    --contribution-default-bgColor-4: color-mix(in srgb, var(--calm-fg) 82%, var(--calm-bg)) !important;
+
+    /* state marks: soft pastels, never alarm-red (exception 2) */
+    --fgColor-success: var(--calm-green) !important;
+    --fgColor-open: var(--calm-green) !important;
+    --fgColor-danger: var(--calm-red) !important;
+    --fgColor-closed: var(--calm-red) !important;
+    --fgColor-severe: var(--calm-red) !important;
+    --fgColor-done: var(--calm-magenta) !important;
+    --fgColor-sponsors: var(--calm-magenta) !important;
+    --fgColor-upsell: var(--calm-magenta) !important;
+    --fgColor-attention: var(--calm-yellow) !important;
+    --fgColor-draft: var(--calm-dim) !important;
+
+    --bgColor-success-emphasis: var(--calm-green) !important;
+    --bgColor-open-emphasis: var(--calm-green) !important;
+    --bgColor-danger-emphasis: var(--calm-red) !important;
+    --bgColor-closed-emphasis: var(--calm-red) !important;
+    --bgColor-severe-emphasis: var(--calm-red) !important;
+    --bgColor-done-emphasis: var(--calm-magenta) !important;
+    --bgColor-sponsors-emphasis: var(--calm-magenta) !important;
+    --bgColor-upsell-emphasis: var(--calm-magenta) !important;
+    --bgColor-attention-emphasis: var(--calm-yellow) !important;
+    --bgColor-draft-emphasis: var(--calm-dim) !important;
+
+    --bgColor-success-muted: color-mix(in srgb, var(--calm-green) 12%, transparent) !important;
+    --bgColor-open-muted: color-mix(in srgb, var(--calm-green) 12%, transparent) !important;
+    --bgColor-danger-muted: color-mix(in srgb, var(--calm-red) 11%, transparent) !important;
+    --bgColor-closed-muted: color-mix(in srgb, var(--calm-red) 11%, transparent) !important;
+    --bgColor-severe-muted: color-mix(in srgb, var(--calm-red) 11%, transparent) !important;
+    --bgColor-done-muted: color-mix(in srgb, var(--calm-magenta) 11%, transparent) !important;
+    --bgColor-sponsors-muted: color-mix(in srgb, var(--calm-magenta) 11%, transparent) !important;
+    --bgColor-upsell-muted: color-mix(in srgb, var(--calm-magenta) 11%, transparent) !important;
+    --bgColor-attention-muted: color-mix(in srgb, var(--calm-yellow) 12%, transparent) !important;
+    --bgColor-draft-muted: var(--calm-neutral) !important;
+
+    --borderColor-success-emphasis: var(--calm-green) !important;
+    --borderColor-open-emphasis: var(--calm-green) !important;
+    --borderColor-danger-emphasis: var(--calm-red) !important;
+    --borderColor-closed-emphasis: var(--calm-red) !important;
+    --borderColor-severe-emphasis: var(--calm-red) !important;
+    --borderColor-done-emphasis: var(--calm-magenta) !important;
+    --borderColor-sponsors-emphasis: var(--calm-magenta) !important;
+    --borderColor-upsell-emphasis: var(--calm-magenta) !important;
+    --borderColor-attention-emphasis: var(--calm-yellow) !important;
+    --borderColor-draft-emphasis: var(--calm-dim) !important;
+
+    --borderColor-success-muted: color-mix(in srgb, var(--calm-green) 30%, transparent) !important;
+    --borderColor-open-muted: color-mix(in srgb, var(--calm-green) 30%, transparent) !important;
+    --borderColor-danger-muted: color-mix(in srgb, var(--calm-red) 30%, transparent) !important;
+    --borderColor-closed-muted: color-mix(in srgb, var(--calm-red) 30%, transparent) !important;
+    --borderColor-severe-muted: color-mix(in srgb, var(--calm-red) 30%, transparent) !important;
+    --borderColor-done-muted: color-mix(in srgb, var(--calm-magenta) 30%, transparent) !important;
+    --borderColor-sponsors-muted: color-mix(in srgb, var(--calm-magenta) 30%, transparent) !important;
+    --borderColor-upsell-muted: color-mix(in srgb, var(--calm-magenta) 30%, transparent) !important;
+    --borderColor-attention-muted: color-mix(in srgb, var(--calm-yellow) 30%, transparent) !important;
+    --borderColor-draft-muted: var(--calm-line) !important;
+
+    /* diffs: terminal pastels */
+    --diffBlob-additionNum-bgColor: color-mix(in srgb, var(--calm-green) 22%, transparent) !important;
+    --diffBlob-additionWord-bgColor: color-mix(in srgb, var(--calm-green) 26%, transparent) !important;
+    --diffBlob-deletionNum-bgColor: color-mix(in srgb, var(--calm-red) 20%, transparent) !important;
+    --diffBlob-deletionWord-bgColor: color-mix(in srgb, var(--calm-red) 24%, transparent) !important;
+    --diffBlob-hunkNum-bgColor-rest: var(--calm-sel) !important;
+
+    /* syntax: terminal pastels */
+    --prettylights-syntax-comment: var(--calm-dim) !important;
+    --prettylights-syntax-constant: var(--calm-blue) !important;
+    --prettylights-syntax-constantOtherReferenceLink: var(--calm-cyan) !important;
+    --prettylights-syntax-entity: var(--calm-magenta) !important;
+    --prettylights-syntax-entityTag: var(--calm-blue) !important;
+    --prettylights-syntax-keyword: var(--calm-red) !important;
+    --prettylights-syntax-string: var(--calm-green) !important;
+    --prettylights-syntax-stringRegexp: var(--calm-cyan) !important;
+    --prettylights-syntax-variable: var(--calm-yellow) !important;
+    --prettylights-syntax-markup-heading: var(--calm-blue) !important;
+    --prettylights-syntax-markup-list: var(--calm-yellow) !important;
+    --prettylights-syntax-markup-bold: var(--calm-fg) !important;
+    --prettylights-syntax-markup-italic: var(--calm-fg) !important;
+    --prettylights-syntax-storageModifierImport: var(--calm-fg) !important;
+    --prettylights-syntax-markup-inserted-text: var(--calm-green) !important;
+    --prettylights-syntax-markup-inserted-bg: color-mix(in srgb, var(--calm-green) 12%, transparent) !important;
+    --prettylights-syntax-markup-deleted-text: var(--calm-red) !important;
+    --prettylights-syntax-markup-deleted-bg: color-mix(in srgb, var(--calm-red) 11%, transparent) !important;
+    --prettylights-syntax-markup-changed-text: var(--calm-yellow) !important;
+    --prettylights-syntax-markup-changed-bg: color-mix(in srgb, var(--calm-yellow) 12%, transparent) !important;
+    --prettylights-syntax-markup-ignored-text: var(--calm-bg) !important;
+    --prettylights-syntax-markup-ignored-bg: var(--calm-blue) !important;
+    --prettylights-syntax-metaDiffRange: var(--calm-magenta) !important;
+    --prettylights-syntax-bracketHighlighterAngle: var(--calm-dim) !important;
+    --prettylights-syntax-bracketHighlighterUnmatched: var(--calm-red) !important;
+    --prettylights-syntax-carriageReturn-bg: var(--calm-red) !important;
+    --prettylights-syntax-carriageReturn-text: var(--calm-bg) !important;
+    --prettylights-syntax-sublimeLinterGutterMark: var(--calm-dim) !important;
+    --codeMirror-syntax-fgColor-comment: var(--calm-dim) !important;
+    --codeMirror-syntax-fgColor-constant: var(--calm-blue) !important;
+    --codeMirror-syntax-fgColor-entity: var(--calm-magenta) !important;
+    --codeMirror-syntax-fgColor-keyword: var(--calm-red) !important;
+    --codeMirror-syntax-fgColor-storage: var(--calm-red) !important;
+    --codeMirror-syntax-fgColor-string: var(--calm-green) !important;
+    --codeMirror-syntax-fgColor-support: var(--calm-blue) !important;
+    --codeMirror-syntax-fgColor-variable: var(--calm-yellow) !important;
+  }
+
+  /* patches, where a variable doesn't reach */
+
+  body {
+    background: var(--calm-bg) !important;
+    color: var(--calm-fg) !important;
+    font-family: var(--calm-font-body) !important;
+  }
+
+  ::selection { background: var(--calm-sel) !important; }
+
+  code, pre, kbd, samp, tt, .blob-code, .blob-code-inner, .react-code-text {
+    font-family: var(--calm-font-mono) !important;
+  }
+
+  /* Markdown: Yrsa headings, clay links (exception 1) */
   .markdown-body h1, .markdown-body h2, .markdown-body h3 {
-    font-family: 'Yrsa', Georgia, serif !important;
+    font-family: var(--calm-font-serif) !important;
     font-weight: 600 !important;
+  }
+
+  .markdown-body a:not(.anchor):not(.user-mention):not(.team-mention) {
+    color: var(--calm-accent) !important;
+    text-decoration-color: color-mix(in srgb, var(--calm-accent) 45%, transparent) !important;
+    text-underline-offset: 3px !important;
+  }
+
+  /* Labels fade back to ink; the name carries the meaning */
+  .IssueLabel, .IssueLabel--big, .Label, .topic-tag {
+    background: var(--calm-neutral) !important;
+    color: var(--calm-dim) !important;
+    border-color: var(--calm-line) !important;
+  }
+
+  /* Focus stays clearly visible in both modes */
+  :focus-visible {
+    outline: 2px solid var(--calm-fg) !important;
+    outline-offset: 2px !important;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation: none !important;
+      transition: none !important;
+    }
   }
 }
 
