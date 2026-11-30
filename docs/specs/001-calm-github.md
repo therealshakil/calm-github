@@ -59,10 +59,11 @@ Yrsa's base64 is spliced in once from `calm-fonts.css`; there's no build step.
 
 ## Open questions
 
-- **Embedded Yrsa on GitHub.** Tested first in Firefox. If GitHub's policy blocks it, Yrsa is installed locally and used by name like the other two, and R5a changes before anything else is built.
+None left.
 
 Settled 2026-11-30:
 
+- **Embedded Yrsa on GitHub works.** Tested in Firefox through `userContent.css`: README headings rendered in Yrsa, not the Noto Serif fallback, so GitHub's `font-src` doesn't block a user sheet's embedded face. R5a holds.
 - **Clay on links** (exception 1), chosen on a mockup.
 - **Pastel state marks** (exception 2).
 - **No hand** (exception 3).
