@@ -258,27 +258,19 @@
 
   /* Language bar and its legend: GitHub sets each colour inline, so they step down in ink instead,
      darkest first; the legend keeps the bar's order and its percentages carry the rest.
-     Some classes carry build hashes (languageList__0mbjU5), so they're matched by prefix, and any
-     dot with an inline colour inside a list item counts as a language dot. Checked 2026-11-30. */
-  li:nth-child(6n+1) .octicon-dot-fill[style*="color"] { --calm-step: color-mix(in srgb, var(--calm-fg) 85%, var(--calm-bg)) !important; }
-  li:nth-child(6n+2) .octicon-dot-fill[style*="color"] { --calm-step: color-mix(in srgb, var(--calm-fg) 66%, var(--calm-bg)) !important; }
-  li:nth-child(6n+3) .octicon-dot-fill[style*="color"] { --calm-step: color-mix(in srgb, var(--calm-fg) 50%, var(--calm-bg)) !important; }
-  li:nth-child(6n+4) .octicon-dot-fill[style*="color"] { --calm-step: color-mix(in srgb, var(--calm-fg) 38%, var(--calm-bg)) !important; }
-  li:nth-child(6n+5) .octicon-dot-fill[style*="color"] { --calm-step: color-mix(in srgb, var(--calm-fg) 28%, var(--calm-bg)) !important; }
-  li:nth-child(6n+6) .octicon-dot-fill[style*="color"] { --calm-step: color-mix(in srgb, var(--calm-fg) 20%, var(--calm-bg)) !important; }
-  li .octicon-dot-fill[style*="color"] { color: var(--calm-step) !important; fill: var(--calm-step) !important; }
-  [class*="ProgressBarItem"]:nth-child(6n+1), .Progress-item:nth-child(6n+1), [class*="languageList__"] > li:nth-child(6n+1) { --calm-step: color-mix(in srgb, var(--calm-fg) 85%, var(--calm-bg)) !important; }
-  [class*="ProgressBarItem"]:nth-child(6n+2), .Progress-item:nth-child(6n+2), [class*="languageList__"] > li:nth-child(6n+2) { --calm-step: color-mix(in srgb, var(--calm-fg) 66%, var(--calm-bg)) !important; }
-  [class*="ProgressBarItem"]:nth-child(6n+3), .Progress-item:nth-child(6n+3), [class*="languageList__"] > li:nth-child(6n+3) { --calm-step: color-mix(in srgb, var(--calm-fg) 50%, var(--calm-bg)) !important; }
-  [class*="ProgressBarItem"]:nth-child(6n+4), .Progress-item:nth-child(6n+4), [class*="languageList__"] > li:nth-child(6n+4) { --calm-step: color-mix(in srgb, var(--calm-fg) 38%, var(--calm-bg)) !important; }
-  [class*="ProgressBarItem"]:nth-child(6n+5), .Progress-item:nth-child(6n+5), [class*="languageList__"] > li:nth-child(6n+5) { --calm-step: color-mix(in srgb, var(--calm-fg) 28%, var(--calm-bg)) !important; }
-  [class*="ProgressBarItem"]:nth-child(6n+6), .Progress-item:nth-child(6n+6), [class*="languageList__"] > li:nth-child(6n+6) { --calm-step: color-mix(in srgb, var(--calm-fg) 20%, var(--calm-bg)) !important; }
+     The legend's classes carry a build hash (SidebarLanguages-module_yKHfRa_languageDot), so they're
+     matched by the stable part. Checked against the live sidebar on 2026-11-30. */
+  [class*="ProgressBarItem"]:nth-child(6n+1), .Progress-item:nth-child(6n+1), [class*="_languageListItem"]:nth-child(6n+1) { --calm-step: color-mix(in srgb, var(--calm-fg) 85%, var(--calm-bg)) !important; }
+  [class*="ProgressBarItem"]:nth-child(6n+2), .Progress-item:nth-child(6n+2), [class*="_languageListItem"]:nth-child(6n+2) { --calm-step: color-mix(in srgb, var(--calm-fg) 66%, var(--calm-bg)) !important; }
+  [class*="ProgressBarItem"]:nth-child(6n+3), .Progress-item:nth-child(6n+3), [class*="_languageListItem"]:nth-child(6n+3) { --calm-step: color-mix(in srgb, var(--calm-fg) 50%, var(--calm-bg)) !important; }
+  [class*="ProgressBarItem"]:nth-child(6n+4), .Progress-item:nth-child(6n+4), [class*="_languageListItem"]:nth-child(6n+4) { --calm-step: color-mix(in srgb, var(--calm-fg) 38%, var(--calm-bg)) !important; }
+  [class*="ProgressBarItem"]:nth-child(6n+5), .Progress-item:nth-child(6n+5), [class*="_languageListItem"]:nth-child(6n+5) { --calm-step: color-mix(in srgb, var(--calm-fg) 28%, var(--calm-bg)) !important; }
+  [class*="ProgressBarItem"]:nth-child(6n+6), .Progress-item:nth-child(6n+6), [class*="_languageListItem"]:nth-child(6n+6) { --calm-step: color-mix(in srgb, var(--calm-fg) 20%, var(--calm-bg)) !important; }
   [class*="ProgressBarItem"], .Progress-item { background-color: var(--calm-step) !important; --progress-bg: var(--calm-step) !important; }
-  [class*="languageList__"] [class*="languageDot__"] { background-color: var(--calm-step) !important; }
-  [class*="languageList__"] .octicon-dot-fill { color: var(--calm-step) !important; }
+  [class*="_languageListItem"] [class*="_languageDot"] { background-color: var(--calm-step) !important; }
 
   /* Language dots elsewhere (repo lists, search) go dim ink */
-  .repo-language-color, [class*="languageDot__"] { background-color: var(--calm-dim) !important; }
+  .repo-language-color { background-color: var(--calm-dim) !important; }
 
   /* Focus stays clearly visible in both modes */
   :focus-visible {
