@@ -256,6 +256,19 @@
     border-color: var(--calm-line) !important;
   }
 
+  /* Language bar and its legend: GitHub sets each colour inline, so they step down in ink instead,
+     darkest first; the legend keeps the bar's order and its percentages carry the rest. */
+  .Progress-item:nth-child(6n+1), .Layout-sidebar li:nth-child(6n+1) .octicon-dot-fill[style*="color"] { background-color: color-mix(in srgb, var(--calm-fg) 85%, var(--calm-bg)) !important; color: color-mix(in srgb, var(--calm-fg) 85%, var(--calm-bg)) !important; }
+  .Progress-item:nth-child(6n+2), .Layout-sidebar li:nth-child(6n+2) .octicon-dot-fill[style*="color"] { background-color: color-mix(in srgb, var(--calm-fg) 66%, var(--calm-bg)) !important; color: color-mix(in srgb, var(--calm-fg) 66%, var(--calm-bg)) !important; }
+  .Progress-item:nth-child(6n+3), .Layout-sidebar li:nth-child(6n+3) .octicon-dot-fill[style*="color"] { background-color: color-mix(in srgb, var(--calm-fg) 50%, var(--calm-bg)) !important; color: color-mix(in srgb, var(--calm-fg) 50%, var(--calm-bg)) !important; }
+  .Progress-item:nth-child(6n+4), .Layout-sidebar li:nth-child(6n+4) .octicon-dot-fill[style*="color"] { background-color: color-mix(in srgb, var(--calm-fg) 38%, var(--calm-bg)) !important; color: color-mix(in srgb, var(--calm-fg) 38%, var(--calm-bg)) !important; }
+  .Progress-item:nth-child(6n+5), .Layout-sidebar li:nth-child(6n+5) .octicon-dot-fill[style*="color"] { background-color: color-mix(in srgb, var(--calm-fg) 28%, var(--calm-bg)) !important; color: color-mix(in srgb, var(--calm-fg) 28%, var(--calm-bg)) !important; }
+  .Progress-item:nth-child(6n+6), .Layout-sidebar li:nth-child(6n+6) .octicon-dot-fill[style*="color"] { background-color: color-mix(in srgb, var(--calm-fg) 20%, var(--calm-bg)) !important; color: color-mix(in srgb, var(--calm-fg) 20%, var(--calm-bg)) !important; }
+  .Layout-sidebar .octicon-dot-fill[style*="color"] { background-color: transparent !important; }
+
+  /* Language dots elsewhere (repo lists, search) go dim ink */
+  .repo-language-color { background-color: var(--calm-dim) !important; }
+
   /* Focus stays clearly visible in both modes */
   :focus-visible {
     outline: 2px solid var(--calm-fg) !important;
